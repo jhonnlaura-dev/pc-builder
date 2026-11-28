@@ -99,3 +99,24 @@ body {
   opacity: 1;
   transform: translateY(0);
 }
+
+/* =========================================
+   4. TÍTULOS PREMIUM
+   ========================================= */
+h2.fw-bold {
+  position: relative;
+  display: inline-block;
+  padding-bottom: 10px;
+  margin-bottom: 20px;
+
+  &::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 4px;
+    width: 60px;
+    background-color: var(--brand-primary);
+    border-radius: 2px;
+  }
+}

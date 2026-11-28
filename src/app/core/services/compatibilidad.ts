@@ -6,7 +6,6 @@ import { Componente } from '../../models/componente.model';
 })
 export class CompatibilidadService {
   
-  // Valida si un componente nuevo es compatible con la build actual
   esCompatible(nuevoComp: Componente, buildActual: Componente[]): { valido: boolean, mensaje: string } {
     
     // 1. Regla CPU ↔ Motherboard (Socket)
@@ -15,7 +14,10 @@ export class CompatibilidadService {
       const mobo = nuevoComp.categoria === 'Motherboard' ? nuevoComp : buildActual.find(c => c.categoria === 'Motherboard');
       
       if (cpu && mobo && cpu.specs.socket !== mobo.specs.socket) {
-        return { valido: false, mensaje: `Socket incompatible: El CPU es ${cpu.specs.socket} y la placa es ${mobo.specs.socket}.` };
+        return { 
+          valido: false, 
+          mensaje: `❌ El procesador (${cpu.nombre}) y la placa madre (${mobo.nombre}) no son compatibles. Los pines donde encaja el procesador no coinciden. Te sugerimos cambiar de placa o de procesador.` 
+        };
       }
     }
 
@@ -25,7 +27,10 @@ export class CompatibilidadService {
       const mobo = nuevoComp.categoria === 'Motherboard' ? nuevoComp : buildActual.find(c => c.categoria === 'Motherboard');
       
       if (ram && mobo && ram.specs.tipoRam !== mobo.specs.tipoRam) {
-        return { valido: false, mensaje: `RAM incompatible: La placa soporta ${mobo.specs.tipoRam} y la RAM es ${ram.specs.tipoRam}.` };
+        return { 
+          valido: false, 
+          mensaje: `❌ La memoria RAM (${ram.nombre}) y la placa madre (${mobo.nombre}) no son compatibles. La placa espera un tipo de memoria (${mobo.specs.tipoRam}) pero le estás poniendo otra (${ram.specs.tipoRam}).` 
+        };
       }
     }
 
@@ -34,24 +39,28 @@ export class CompatibilidadService {
       const gab = nuevoComp.categoria === 'Gabinete' ? nuevoComp : buildActual.find(c => c.categoria === 'Gabinete');
       const mobo = nuevoComp.categoria === 'Motherboard' ? nuevoComp : buildActual.find(c => c.categoria === 'Motherboard');
       
-      // Si el gabinete es mATX, soporta mATX y ITX, pero no ATX (regla simplificada)
       if (gab && mobo && gab.specs.formato === 'mATX' && mobo.specs.formato === 'ATX') {
-        return { valido: false, mensaje: `El gabinete mATX no soporta una placa ATX.` };
+        return { 
+          valido: false, 
+          mensaje: `❌ La placa madre es muy grande para este gabinete. El gabinete es compacto (mATX) y la placa es estándar (ATX). Debes buscar un gabinete más grande.` 
+        };
       }
     }
 
-    // 4. Control de Piezas Únicas (No 2 CPUs, no 2 placas, etc.)
+    // 4. Control de Piezas Únicas
     const esPiezaUnica = ['CPU', 'Motherboard', 'Gabinete', 'PSU'].includes(nuevoComp.categoria);
     if (esPiezaUnica && buildActual.some(c => c.categoria === nuevoComp.categoria)) {
-      return { valido: false, mensaje: `Solo puedes agregar un(a) ${nuevoComp.categoria} a la build.` };
+      return { 
+        valido: false, 
+        mensaje: `⚠️ Ya tienes un(a) ${nuevoComp.categoria} en tu armado. Solo puedes elegir uno de este tipo (a menos que quites el actual).` 
+      };
     }
 
     return { valido: true, mensaje: '' };
   }
 
-  // Calcula los Watts necesarios de la fuente
   calcularConsumoEstimado(buildActual: Componente[]): number {
-    let consumo = 50; // Base
+    let consumo = 50; 
     const cpu = buildActual.find(c => c.categoria === 'CPU');
     const gpu = buildActual.find(c => c.categoria === 'GPU');
     if (cpu && cpu.specs.tdp) consumo += cpu.specs.tdp;

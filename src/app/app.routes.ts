@@ -41,5 +41,12 @@ export const routes: Routes = [
     loadComponent: () => import('./features/registro-pedido/registro-pedido').then(m => m.RegistroPedido),
     title: 'Registro de Pedido - PC Builder'
   },
+
+  { 
+    path: 'nosotros', 
+    loadComponent: () => import('./features/nosotros/nosotros').then(m => m.Nosotros),
+    title: 'Sobre Nosotros - PC Builder'
+  },
+
   { path: '**', redirectTo: '' } // Ruta comodín
 ];
