@@ -17,7 +17,9 @@ export class AdminProductos implements OnInit {
   componentes = signal<Componente[]>([]);
   mostrarFormulario = signal<boolean>(false);
   
-  // Agregamos descripcion al modelo inicial
+  // Si tiene ID, estamos editando. Si no, creando.
+  componenteEditandoId = signal<number | null>(null);
+
   nuevoComponente = signal<Partial<Componente>>({
     nombre: '', marca: '', categoria: 'CPU', grupo: 'interno', precioBs: 0, stock: 0, imagen: '', descripcion: '', specs: {}
   });
@@ -32,23 +34,33 @@ export class AdminProductos implements OnInit {
     this.componentes.set(await this.dbService.getComponentes());
   }
 
-  toggleFormulario() {
-    this.mostrarFormulario.update(v => !v);
+  abrirFormularioNuevo() {
+    this.componenteEditandoId.set(null);
+    this.nuevoComponente.set({ nombre: '', marca: '', categoria: 'CPU', grupo: 'interno', precioBs: 0, stock: 0, imagen: '', descripcion: '', specs: {} });
+    this.mostrarFormulario.set(true);
   }
 
-  // NUEVA FUNCIÓN: Convierte una imagen local a Base64
+  editar(comp: Componente) {
+    this.componenteEditandoId.set(comp.id!);
+    // Copiamos los datos al formulario
+    this.nuevoComponente.set({ ...comp });
+    this.mostrarFormulario.set(true);
+  }
+
+  toggleFormulario() {
+    this.mostrarFormulario.update(v => !v);
+    if (!this.mostrarFormulario()) this.componenteEditandoId.set(null);
+  }
+
   onFileSelected(event: any) {
     const file = event.target.files[0];
     if (file) {
-      // Validar que sea imagen (png, jpg, jpeg, webp)
       if (!file.type.match(/image\/(png|jpeg|jpg|webp)/)) {
         alert('Por favor, selecciona un archivo de imagen válido (PNG, JPG o WEBP).');
         return;
       }
-      
       const reader = new FileReader();
       reader.onload = (e: any) => {
-        // Guardamos el Base64 en el modelo
         this.nuevoComponente.update(comp => ({ ...comp, imagen: e.target.result }));
       };
       reader.readAsDataURL(file);
@@ -64,7 +76,8 @@ export class AdminProductos implements OnInit {
     if (comp.categoria === 'Motherboard') { specs.socket = 'AM4'; specs.tipoRam = 'DDR4'; specs.formato = 'mATX'; }
     if (comp.categoria === 'RAM') specs.tipoRam = 'DDR4';
     
-    const nuevo: Componente = {
+    const itemParaGuardar: Componente = {
+      id: this.componenteEditandoId() || undefined,
       nombre: comp.nombre!,
       marca: comp.marca!,
       categoria: comp.categoria as any,
@@ -73,17 +86,19 @@ export class AdminProductos implements OnInit {
       stock: Number(comp.stock),
       imagen: comp.imagen || '',
       descripcion: comp.descripcion || '',
-      specs: specs
+      specs: comp.specs || specs
     };
 
-    await this.dbService.addComponente(nuevo);
+    if (this.componenteEditandoId()) {
+      await this.dbService.updateComponente(itemParaGuardar);
+    } else {
+      await this.dbService.addComponente(itemParaGuardar);
+    }
+    
     await this.cargarComponentes();
     this.toggleFormulario();
-    // Reset form
-    this.nuevoComponente.set({ nombre: '', marca: '', categoria: 'CPU', grupo: 'interno', precioBs: 0, stock: 0, imagen: '', descripcion: '', specs: {} });
   }
 
-  // AHORA SUMA DE 1 EN 1
   async sumarStock(comp: Componente) {
     comp.stock += 1;
     await this.dbService.updateComponente(comp);

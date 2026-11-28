@@ -8,7 +8,7 @@ import { Usuario } from '../../models/usuario.model';
 })
 export class DatabaseService {
   private dbName = 'PcBuilderDB';
-  private dbVersion = 2; // Subimos a versión 2 para agregar la tabla usuarios
+  private dbVersion = 2; 
   private db: IDBDatabase | null = null;
 
   constructor() {
@@ -39,7 +39,6 @@ export class DatabaseService {
           store.createIndex('estado', 'estado');
         }
 
-        // Nueva tabla de usuarios
         if (!db.objectStoreNames.contains('usuarios')) {
           db.createObjectStore('usuarios', { keyPath: 'id', autoIncrement: true });
         }
@@ -109,12 +108,39 @@ export class DatabaseService {
     });
   }
 
-  // --- PEDIDOS (Los que ya teníamos) ---
+  // --- PEDIDOS ---
   async getPedidos(): Promise<Pedido[]> {
     const store = await this.getStore('pedidos');
     return new Promise((resolve, reject) => {
       const request = store.getAll();
       request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+  }
+
+  async addPedido(pedido: Pedido): Promise<number> {
+    const store = await this.getStore('pedidos', 'readwrite');
+    return new Promise((resolve, reject) => {
+      const request = store.add(pedido);
+      request.onsuccess = () => resolve(request.result as number);
+      request.onerror = () => reject(request.error);
+    });
+  }
+
+  async getPedidoPorId(id: number): Promise<Pedido | undefined> {
+    const store = await this.getStore('pedidos');
+    return new Promise((resolve, reject) => {
+      const request = store.get(id);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+  }
+
+  async updatePedido(pedido: Pedido): Promise<void> {
+    const store = await this.getStore('pedidos', 'readwrite');
+    return new Promise((resolve, reject) => {
+      const request = store.put(pedido);
+      request.onsuccess = () => resolve();
       request.onerror = () => reject(request.error);
     });
   }

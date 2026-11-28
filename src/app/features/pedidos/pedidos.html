@@ -1,1 +1,70 @@
-<p>pedidos works!</p>
+<div class="container py-5">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold"><i class="bi bi-clock-history me-2"></i>Historial de Pedidos</h2>
+    
+    <!-- Filtro por Estado -->
+    <div class="d-flex gap-2">
+      <select class="form-select" [ngModel]="filtroEstado()" (ngModelChange)="filtroEstado.set($event)">
+        <option value="TODOS">Todos los estados</option>
+        <option value="PENDIENTE">Pendientes</option>
+        <option value="PAGADO">Pagados</option>
+        <option value="CANCELADO">Cancelados</option>
+      </select>
+    </div>
+  </div>
+
+  @if (pedidosFiltrados().length === 0) {
+    <div class="alert alert-info text-center py-5">
+      <i class="bi bi-inbox fs-1 d-block mb-3"></i>
+      <h4>No hay pedidos registrados</h4>
+      <p class="mb-0">Realiza una compra en la sección "Armar PC" para verla aquí.</p>
+    </div>
+  } @else {
+    <div class="card shadow-sm border-0">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-dark">
+            <tr>
+              <th># Pedido</th>
+              <th>Fecha</th>
+              <th>Cliente</th>
+              <th>Total</th>
+              <th>Estado</th>
+              <th class="text-end">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (pedido of pedidosFiltrados(); track pedido.id) {
+              <tr>
+                <td class="fw-bold">#{{ pedido.id }}</td>
+                <td>{{ pedido.fecha | date:'short' }}</td>
+                <td>
+                  <div class="fw-semibold">{{ pedido.cliente.nombre }}</div>
+                  <small class="text-muted">CI: {{ pedido.cliente.ci }}</small>
+                </td>
+                <td class="fw-bold text-primary">{{ pedido.totalBs | currency:'BOB':'symbol-narrow' }}</td>
+                <td>
+                  <!-- Directiva ngClass para colorear según estado -->
+                  <span class="badge" 
+                        [ngClass]="{
+                          'bg-warning text-dark': pedido.estado === 'PENDIENTE',
+                          'bg-success': pedido.estado === 'PAGADO',
+                          'bg-danger': pedido.estado === 'CANCELADO'
+                        }">
+                    {{ pedido.estado }}
+                  </span>
+                </td>
+                <td class="text-end">
+                  <!-- RouterLink dinámico hacia el detalle -->
+                  <a [routerLink]="['/pedidos', pedido.id]" class="btn btn-sm btn-outline-primary">
+                    <i class="bi bi-eye"></i> Ver Detalle
+                  </a>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+</div>

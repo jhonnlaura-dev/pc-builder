@@ -1,0 +1,121 @@
+<div class="container py-5">
+  <div class="row">
+    <!-- Formulario de Cliente -->
+    <div class="col-lg-7 mb-4">
+      <div class="card shadow-sm border-0">
+        <div class="card-header bg-dark text-white py-3">
+          <h4 class="mb-0"><i class="bi bi-person-lines-fill me-2"></i>Datos del Cliente</h4>
+        </div>
+        <div class="card-body p-4">
+          <form [formGroup]="pedidoForm" (ngSubmit)="confirmarPedido()">
+            
+            <div class="row g-3">
+              <!-- Nombre -->
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">Nombre Completo *</label>
+                <input type="text" class="form-control" formControlName="nombre" 
+                       [class.is-invalid]="pedidoForm.get('nombre')?.invalid && pedidoForm.get('nombre')?.touched">
+                @if (pedidoForm.get('nombre')?.invalid && pedidoForm.get('nombre')?.touched) {
+                  <div class="invalid-feedback">El nombre es obligatorio (mín. 3 letras).</div>
+                }
+              </div>
+
+              <!-- CI -->
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">Carnet de Identidad *</label>
+                <input type="text" class="form-control" formControlName="ci"
+                       [class.is-invalid]="pedidoForm.get('ci')?.invalid && pedidoForm.get('ci')?.touched">
+                @if (pedidoForm.get('ci')?.invalid && pedidoForm.get('ci')?.touched) {
+                  <div class="invalid-feedback">El CI es obligatorio.</div>
+                }
+              </div>
+
+              <!-- Teléfono -->
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">Teléfono / Celular *</label>
+                <input type="text" class="form-control" formControlName="telefono"
+                       [class.is-invalid]="pedidoForm.get('telefono')?.invalid && pedidoForm.get('telefono')?.touched">
+                @if (pedidoForm.get('telefono')?.invalid && pedidoForm.get('telefono')?.touched) {
+                  <div class="invalid-feedback">Ingresa un teléfono válido (7-8 dígitos).</div>
+                }
+              </div>
+
+              <!-- Email (Opcional) -->
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">Correo Electrónico</label>
+                <input type="email" class="form-control" formControlName="email"
+                       [class.is-invalid]="pedidoForm.get('email')?.invalid && pedidoForm.get('email')?.touched">
+                @if (pedidoForm.get('email')?.invalid && pedidoForm.get('email')?.touched) {
+                  <div class="invalid-feedback">Ingresa un correo válido.</div>
+                }
+              </div>
+
+              <!-- Método de Pago -->
+              <div class="col-12 mt-4">
+                <label class="form-label fw-semibold fs-5">Método de Pago *</label>
+                <div class="d-flex gap-3 mt-2 flex-wrap">
+                  <div class="form-check form-check-inline p-3 border rounded flex-grow-1 bg-light">
+                    <input class="form-check-input" type="radio" formControlName="metodoPago" value="QR" id="pagoQR">
+                    <label class="form-check-label w-100" for="pagoQR" style="cursor: pointer;">
+                      <i class="bi bi-qr-code fs-4 d-block text-center mb-1"></i> Pago QR
+                    </label>
+                  </div>
+                  <div class="form-check form-check-inline p-3 border rounded flex-grow-1 bg-light">
+                    <input class="form-check-input" type="radio" formControlName="metodoPago" value="TRANSFERENCIA" id="pagoTrans">
+                    <label class="form-check-label w-100" for="pagoTrans" style="cursor: pointer;">
+                      <i class="bi bi-bank fs-4 d-block text-center mb-1"></i> Transferencia
+                    </label>
+                  </div>
+                  <div class="form-check form-check-inline p-3 border rounded flex-grow-1 bg-light">
+                    <input class="form-check-input" type="radio" formControlName="metodoPago" value="CONTADO" id="pagoContado">
+                    <label class="form-check-label w-100" for="pagoContado" style="cursor: pointer;">
+                      <i class="bi bi-cash-coin fs-4 d-block text-center mb-1"></i> Contado
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+            <hr class="my-4">
+
+            <button type="submit" class="btn btn-premium btn-lg w-100" [disabled]="pedidoForm.invalid || enviando()">
+              @if (enviando()) {
+                <span class="spinner-border spinner-border-sm me-2"></span> Procesando...
+              } @else {
+                <i class="bi bi-check-circle me-2"></i> Confirmar Pedido
+              }
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Resumen del Pedido -->
+    <div class="col-lg-5">
+      <div class="card shadow-sm border-0 sticky-top" style="top: 100px;">
+        <div class="card-header bg-primary text-white py-3">
+          <h5 class="mb-0"><i class="bi bi-receipt me-2"></i>Resumen del Pedido</h5>
+        </div>
+        <div class="card-body">
+          <ul class="list-group list-group-flush mb-3">
+            @for (item of build; track item.id) {
+              <li class="list-group-item px-0 py-2">
+                <div class="d-flex justify-content-between">
+                  <span class="fw-semibold">{{ item.nombre }}</span>
+                  <span>{{ item.precioBs | currency:'BOB':'symbol-narrow' }}</span>
+                </div>
+                <small class="text-muted">{{ item.categoria }}</small>
+              </li>
+            }
+          </ul>
+          
+          <div class="d-flex justify-content-between align-items-center border-top pt-3 mt-2">
+            <h5 class="mb-0 fw-bold">Total a Pagar:</h5>
+            <h3 class="mb-0 text-primary fw-bold">{{ total | currency:'BOB':'symbol-narrow' }}</h3>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

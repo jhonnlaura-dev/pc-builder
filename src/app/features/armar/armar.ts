@@ -1,6 +1,8 @@
 import { Component, OnInit, inject, signal, computed } from '@angular/core';
+import { Router } from '@angular/router';
 import { DatabaseService } from '../../core/services/database.service';
 import { CompatibilidadService } from '../../core/services/compatibilidad';
+import { CarritoService } from '../../core/services/carrito'; // NUEVO
 import { Componente } from '../../models/componente.model';
 import { CurrencyPipe, TitleCasePipe } from '@angular/common';
 import { ComponenteCard } from '../../shared/components/componente-card/componente-card';
@@ -15,9 +17,13 @@ import { ComponenteCard } from '../../shared/components/componente-card/componen
 export class Armar implements OnInit {
   private dbService = inject(DatabaseService);
   private compatService = inject(CompatibilidadService);
+  private router = inject(Router);
+  public carritoService = inject(CarritoService); // Lo hacemos público para el HTML
 
   todosLosComponentes = signal<Componente[]>([]);
-  buildActual = signal<Componente[]>([]);
+  // Usamos el Signal del servicio directamente
+  buildActual = this.carritoService.build; 
+  
   categoriaActiva = signal<string>('CPU');
   mensajeError = signal<string>('');
 
@@ -33,6 +39,7 @@ export class Armar implements OnInit {
 
   async ngOnInit() {
     this.todosLosComponentes.set(await this.dbService.getComponentes());
+    // Ya no limpiamos el carrito al iniciar, se mantiene si el usuario va y viene
   }
 
   onAgregar(comp: Componente) {
@@ -50,10 +57,15 @@ export class Armar implements OnInit {
       return;
     }
 
-    this.buildActual.update(b => [...b, comp]);
+    this.carritoService.agregar(comp);
   }
 
-  onQuitar(comp: Componente, index: number) {
-    this.buildActual.update(b => b.filter((c, i) => i !== index));
+  onQuitar(index: number) {
+    this.carritoService.quitar(index);
+  }
+
+  irARegistro() {
+    // Ya no pasamos datos por URL, el servicio los tiene guardados
+    this.router.navigate(['/registro']);
   }
 }

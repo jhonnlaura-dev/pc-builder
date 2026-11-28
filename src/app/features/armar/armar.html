@@ -54,9 +54,9 @@
                   </div>
                   <div class="text-end">
                     <span class="d-block fw-bold mb-1">{{ comp.precioBs | currency:'BOB':'symbol-narrow' }}</span>
-                    <button class="btn btn-sm text-danger p-0" (click)="onQuitar(comp, $index)">
-                      <i class="bi bi-trash"></i>
-                    </button>
+                    <button class="btn btn-sm text-danger p-0" (click)="onQuitar($index)">
+  <i class="bi bi-trash"></i>
+</button>
                   </div>
                 </li>
               }
@@ -68,9 +68,11 @@
             <h4 class="mb-0 text-primary fw-bold">{{ totalBuild() | currency:'BOB':'symbol-narrow' }}</h4>
           </div>
           
-          <button class="btn btn-premium w-100 mt-4" [disabled]="buildActual().length === 0">
-            <i class="bi bi-cart-check me-2"></i> Generar Cotización
-          </button>
+          <button class="btn btn-premium w-100 mt-4" 
+        [disabled]="buildActual().length === 0"
+        (click)="irARegistro()"> <!-- <-- ESTO ES LO NUEVO -->
+  <i class="bi bi-cart-check me-2"></i> Generar Cotización
+</button>
         </div>
       </div>
     </div>
