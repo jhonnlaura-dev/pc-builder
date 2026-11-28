@@ -1,4 +1,4 @@
-# PC Builder — Angular
+# PC ALI Computer — Angular
 
 Aplicación web para armar una PC a medida (desde 1 pieza hasta completa), validando compatibilidad de componentes, con cotización, historial de pedidos, pago simulado y persistencia en IndexedDB.
 
