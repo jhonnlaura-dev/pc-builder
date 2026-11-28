@@ -31,5 +31,8 @@ export const routes: Routes = [
     loadComponent: () => import('./features/configuracion/configuracion').then(m => m.Configuracion),
     title: 'Configuración - PC Builder'
   },
+// RUTA ADMIN:
+  { path: 'admin', loadComponent: () => import('./features/admin-productos/admin-productos').then(m => m.AdminProductos), title: 'Admin' },
+
   { path: '**', redirectTo: '' } // Ruta comodín: si no existe, va a inicio
 ];

@@ -4,7 +4,6 @@
      (click)="onSeleccionar()" 
      style="cursor: pointer;">
   
-  <!-- Badge de Stock -->
   <span class="badge position-absolute top-0 end-0 m-2 z-1" 
         [class.bg-success]="componente.stock > 5" 
         [class.bg-warning]="componente.stock > 0 && componente.stock <= 5" 
@@ -12,13 +11,12 @@
     Stock: {{ componente.stock }}
   </span>
 
-  <!-- Imagen (lazy loading obligatorio) -->
   <div class="image-container p-3 bg-light rounded-top d-flex align-items-center justify-content-center">
+    <!-- loading="lazy" y clase para reescalar -->
     <img [src]="componente.imagen || 'https://placehold.co/200x150?text=' + componente.categoria" 
          [alt]="componente.nombre" 
-         class="img-fluid" 
-         loading="lazy"
-         style="max-height: 120px; object-fit: contain;">
+         class="card-img-custom" 
+         loading="lazy">
   </div>
 
   <div class="card-body d-flex flex-column">

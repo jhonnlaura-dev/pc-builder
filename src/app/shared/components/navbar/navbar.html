@@ -3,7 +3,7 @@
     <a class="navbar-brand fw-bold" routerLink="/">
       <i class="bi bi-pc-display me-2"></i>PC Builder
     </a>
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
       <span class="navbar-toggler-icon"></span>
     </button>
     <div class="collapse navbar-collapse" id="navbarNav">
@@ -20,10 +20,26 @@
         <li class="nav-item">
           <a class="nav-link" routerLink="/pedidos" routerLinkActive="active">Pedidos</a>
         </li>
-        <li class="nav-item">
-          <a class="nav-link" routerLink="/configuracion" routerLinkActive="active">Configuración</a>
-        </li>
+        
+        <!-- Solo visible para el ADMIN -->
+        @if (sesion.esAdmin()) {
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/admin" routerLinkActive="active">
+              <i class="bi bi-gear-fill me-1"></i>Admin
+            </a>
+          </li>
+        }
       </ul>
+      
+      <!-- Selector de Usuario (Simula Login) -->
+      <div class="d-flex align-items-center gap-2">
+        <span class="text-light small d-none d-md-inline">Rol:</span>
+        <select class="form-select form-select-sm" (change)="cambiarRol($event)">
+          @for (user of usuarios(); track user.id) {
+            <option [value]="user.id">{{ user.nombre }} ({{ user.rol | titlecase }})</option>
+          }
+        </select>
+      </div>
     </div>
   </div>
 </nav>

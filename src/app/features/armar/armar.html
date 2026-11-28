@@ -1,10 +1,8 @@
 <div class="container py-5">
   <div class="row">
-    <!-- Selector de Piezas -->
     <div class="col-lg-8 mb-4">
       <h2 class="fw-bold mb-4"><i class="bi bi-tools me-2"></i>Arma tu PC</h2>
       
-      <!-- Menú de categorías (Pills de Bootstrap) -->
       <div class="d-flex flex-wrap gap-2 mb-4">
         @for (cat of categoriasBuild; track cat) {
           <button class="btn" 
@@ -16,30 +14,20 @@
         }
       </div>
 
-      <!-- Lista de piezas de la categoría activa -->
       <div class="row row-cols-1 row-cols-md-2 g-3">
         @for (comp of componentesDisponibles(); track comp.id) {
           <div class="col">
-            <div class="card h-100 shadow-sm border-0">
-              <div class="card-body d-flex justify-content-between align-items-center">
-                <div>
-                  <h6 class="fw-bold mb-1">{{ comp.nombre }}</h6>
-                  <small class="text-muted d-block mb-1">{{ comp.marca }}</small>
-                  <span class="text-primary fw-bold">{{ comp.precioBs | currency:'BOB':'symbol-narrow' }}</span>
-                </div>
-                <button class="btn btn-sm btn-premium" 
-                        [disabled]="comp.stock === 0"
-                        (click)="onAgregar(comp)">
-                  <i class="bi bi-plus-lg"></i>
-                </button>
-              </div>
-            </div>
+            <!-- AHORA USAMOS LA TARJETA PREMIUM -->
+            <app-componente-card 
+              [componente]="comp"
+              [isSelected]="buildActual().some(c => c.id === comp.id)"
+              (agregar)="onAgregar(comp)">
+            </app-componente-card>
           </div>
         }
       </div>
     </div>
 
-    <!-- Resumen de la Build (Lado Derecho) -->
     <div class="col-lg-4">
       <div class="card shadow border-0 sticky-top" style="top: 80px;">
         <div class="card-header bg-dark text-white py-3">
@@ -47,7 +35,6 @@
         </div>
         <div class="card-body">
           
-          <!-- Mensaje de Error / Incompatibilidad -->
           @if (mensajeError()) {
             <div class="alert alert-danger d-flex align-items-center p-2 mb-3">
               <i class="bi bi-exclamation-triangle-fill me-2"></i>
@@ -55,7 +42,6 @@
             </div>
           }
 
-          <!-- Lista de Piezas Seleccionadas -->
           @if (buildActual().length === 0) {
             <p class="text-muted text-center py-4">Aún no has seleccionado piezas.</p>
           } @else {
@@ -77,13 +63,11 @@
             </ul>
           }
 
-          <!-- Totales -->
           <div class="d-flex justify-content-between align-items-center border-top pt-3 mt-2">
             <h5 class="mb-0">Total:</h5>
             <h4 class="mb-0 text-primary fw-bold">{{ totalBuild() | currency:'BOB':'symbol-narrow' }}</h4>
           </div>
           
-          <!-- Botón para ir a registrar pedido -->
           <button class="btn btn-premium w-100 mt-4" [disabled]="buildActual().length === 0">
             <i class="bi bi-cart-check me-2"></i> Generar Cotización
           </button>

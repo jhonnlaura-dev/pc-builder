@@ -14,6 +14,23 @@
 }
 
 .image-container {
-  height: 150px;
+  height: 180px; /* Altura fija para uniformidad */
   overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+// AQUI SE REESCALA LA IMAGEN AUTOMATICAMENTE
+.card-img-custom {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain; /* Evita que se deforme */
+  transition: transform 0.3s ease;
+}
+
+.product-card:hover .card-img-custom {
+  transform: scale(1.05); /* Efecto zoom al pasar el mouse */
 }

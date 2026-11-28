@@ -1,21 +1,20 @@
 import { Injectable } from '@angular/core';
 import { Componente } from '../../models/componente.model';
 import { Pedido } from '../../models/pedido.model';
-import { Config } from '../../models/config.model';
+import { Usuario } from '../../models/usuario.model';
 
 @Injectable({
   providedIn: 'root'
 })
 export class DatabaseService {
   private dbName = 'PcBuilderDB';
-  private dbVersion = 1;
+  private dbVersion = 2; // Subimos a versión 2 para agregar la tabla usuarios
   private db: IDBDatabase | null = null;
 
   constructor() {
     this.initDB();
   }
 
-  // 1. Inicializar la base de datos
   private initDB(): Promise<void> {
     return new Promise((resolve, reject) => {
       const request = indexedDB.open(this.dbName, this.dbVersion);
@@ -30,31 +29,31 @@ export class DatabaseService {
       request.onupgradeneeded = (event) => {
         const db = (event.target as IDBOpenDBRequest).result;
         
-        // Crear tabla de Componentes
         if (!db.objectStoreNames.contains('componentes')) {
           const store = db.createObjectStore('componentes', { keyPath: 'id', autoIncrement: true });
           store.createIndex('categoria', 'categoria');
         }
 
-        // Crear tabla de Pedidos
         if (!db.objectStoreNames.contains('pedidos')) {
           const store = db.createObjectStore('pedidos', { keyPath: 'id', autoIncrement: true });
           store.createIndex('estado', 'estado');
+        }
+
+        // Nueva tabla de usuarios
+        if (!db.objectStoreNames.contains('usuarios')) {
+          db.createObjectStore('usuarios', { keyPath: 'id', autoIncrement: true });
         }
       };
     });
   }
 
-  // 2. Métodos genéricos para evitar repetir código
   private async getStore(storeName: string, mode: IDBTransactionMode = 'readonly'): Promise<IDBObjectStore> {
-    if (!this.db) {
-      await this.initDB();
-    }
+    if (!this.db) await this.initDB();
     const transaction = this.db!.transaction(storeName, mode);
     return transaction.objectStore(storeName);
   }
 
-  // --- CRUD de COMPONENTES ---
+  // --- COMPONENTES ---
   async getComponentes(): Promise<Componente[]> {
     const store = await this.getStore('componentes');
     return new Promise((resolve, reject) => {
@@ -82,9 +81,18 @@ export class DatabaseService {
     });
   }
 
-  // --- CRUD de PEDIDOS ---
-  async getPedidos(): Promise<Pedido[]> {
-    const store = await this.getStore('pedidos');
+  async deleteComponente(id: number): Promise<void> {
+    const store = await this.getStore('componentes', 'readwrite');
+    return new Promise((resolve, reject) => {
+      const request = store.delete(id);
+      request.onsuccess = () => resolve();
+      request.onerror = () => reject(request.error);
+    });
+  }
+
+  // --- USUARIOS ---
+  async getUsuarios(): Promise<Usuario[]> {
+    const store = await this.getStore('usuarios');
     return new Promise((resolve, reject) => {
       const request = store.getAll();
       request.onsuccess = () => resolve(request.result);
@@ -92,29 +100,21 @@ export class DatabaseService {
     });
   }
 
-  async getPedidoPorId(id: number): Promise<Pedido | undefined> {
-    const store = await this.getStore('pedidos');
+  async addUsuario(user: Usuario): Promise<number> {
+    const store = await this.getStore('usuarios', 'readwrite');
     return new Promise((resolve, reject) => {
-      const request = store.get(id);
-      request.onsuccess = () => resolve(request.result);
-      request.onerror = () => reject(request.error);
-    });
-  }
-
-  async addPedido(pedido: Pedido): Promise<number> {
-    const store = await this.getStore('pedidos', 'readwrite');
-    return new Promise((resolve, reject) => {
-      const request = store.add(pedido);
+      const request = store.add(user);
       request.onsuccess = () => resolve(request.result as number);
       request.onerror = () => reject(request.error);
     });
   }
 
-  async updatePedido(pedido: Pedido): Promise<void> {
-    const store = await this.getStore('pedidos', 'readwrite');
+  // --- PEDIDOS (Los que ya teníamos) ---
+  async getPedidos(): Promise<Pedido[]> {
+    const store = await this.getStore('pedidos');
     return new Promise((resolve, reject) => {
-      const request = store.put(pedido);
-      request.onsuccess = () => resolve();
+      const request = store.getAll();
+      request.onsuccess = () => resolve(request.result);
       request.onerror = () => reject(request.error);
     });
   }
