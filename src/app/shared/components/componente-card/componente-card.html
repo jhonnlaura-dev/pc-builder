@@ -1,8 +1,9 @@
+<!-- Aplicamos la directiva [appStockBajo] al div principal -->
 <div class="card h-100 product-card shadow-sm position-relative" 
+     [appStockBajo]="componente.stock"
      (click)="onSeleccionar()" 
      style="cursor: pointer;">
   
-  <!-- Badge de Stock -->
   <span class="badge position-absolute top-0 end-0 m-2 z-1" 
         [class.bg-success]="componente.stock > 5" 
         [class.bg-warning]="componente.stock > 0 && componente.stock <= 5" 
@@ -10,7 +11,6 @@
     Stock: {{ componente.stock }}
   </span>
 
-  <!-- Badge de "En Carrito" -->
   @if (enCarrito) {
     <span class="badge bg-info position-absolute top-0 start-0 m-2 z-1">
       <i class="bi bi-cart-check me-1"></i>En carrito
@@ -31,7 +31,6 @@
       {{ componente.descripcion || 'Sin descripción' }}
     </p>
     
-    <!-- Selector de cantidad -->
     @if (showQuantity && componente.stock > 0) {
       <div class="d-flex align-items-center gap-2 mb-2">
         <label class="small text-muted">Cant:</label>
@@ -43,6 +42,10 @@
     <div class="mt-auto pt-3 d-flex justify-content-between align-items-center">
       <div>
         <span class="fs-5 fw-bold text-primary">{{ componente.precioBs | currency:'BOB':'symbol-narrow':'1.2-2' }}</span>
+        <!-- USAMOS NUESTRO PIPE PERSONALIZADO -->
+        <small class="d-block text-muted" style="font-size: 0.75rem;">
+          {{ componente.precioBs | usdEstimate }}
+        </small>
       </div>
       
       <button class="btn btn-sm btn-premium" 
