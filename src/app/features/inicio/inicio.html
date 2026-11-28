@@ -1,1 +1,67 @@
-<p>inicio works!</p>
+<!-- HERO SECTION -->
+<section class="hero-section d-flex align-items-center">
+  <div class="container text-center text-lg-start position-relative" style="z-index: 1;">
+    <div class="row align-items-center">
+      <div class="col-lg-6 animate-fade-in-up">
+        <h1 class="display-4 fw-bold text-white mb-4">
+          Arma tu PC perfecta, <br>
+          <span class="text-gradient">pieza por pieza</span>
+        </h1>
+        <p class="lead text-light mb-5 opacity-75">
+          Selecciona tus componentes, valida la compatibilidad automáticamente y obtén una cotización al instante. Desde una sola pieza hasta un equipo completo.
+        </p>
+        <div class="d-flex gap-3 justify-content-center justify-content-lg-start flex-wrap">
+          <a routerLink="/armar" class="btn-premium btn-lg">
+            <i class="bi bi-cpu me-2"></i> Empezar a Armar
+          </a>
+          <a routerLink="/catalogo" class="btn-premium-outline btn-lg text-white border-white hover-bg-white">
+            <i class="bi bi-grid me-2"></i> Ver Catálogo
+          </a>
+        </div>
+      </div>
+      <div class="col-lg-6 d-none d-lg-block text-center animate-fade-in-up" style="animation-delay: 0.2s;">
+        <i class="bi bi-pc-display-horizontal text-white floating-icon"></i>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECCIÓN DE CARACTERÍSTICAS -->
+<section class="py-5 bg-white">
+  <div class="container py-4">
+    <div class="text-center mb-5 reveal-on-scroll">
+      <h2 class="fw-bold">¿Por qué usar PC Builder?</h2>
+      <p class="text-muted">La forma más fácil y segura de actualizar tu equipo.</p>
+    </div>
+    
+    <div class="row text-center g-4">
+      <div class="col-md-4 reveal-on-scroll">
+        <div class="p-4 rounded-4 shadow-sm h-100 card-feature bg-light">
+          <div class="icon-box bg-primary bg-opacity-10 text-primary mb-3">
+            <i class="bi bi-shield-check fs-1"></i>
+          </div>
+          <h4 class="fw-semibold">Compatibilidad Garantizada</h4>
+          <p class="text-muted mb-0">El sistema valida que tu CPU, RAM y placa madre sean 100% compatibles antes de comprar.</p>
+        </div>
+      </div>
+      <div class="col-md-4 reveal-on-scroll" style="transition-delay: 0.2s;">
+        <div class="p-4 rounded-4 shadow-sm h-100 card-feature bg-light">
+          <div class="icon-box bg-success bg-opacity-10 text-success mb-3">
+            <i class="bi bi-box-seam fs-1"></i>
+          </div>
+          <h4 class="fw-semibold">Control de Stock</h4>
+          <p class="text-muted mb-0">Gestiona inventario en tiempo real. Al cancelar un pedido, el stock se recupera automáticamente.</p>
+        </div>
+      </div>
+      <div class="col-md-4 reveal-on-scroll" style="transition-delay: 0.4s;">
+        <div class="p-4 rounded-4 shadow-sm h-100 card-feature bg-light">
+          <div class="icon-box bg-warning bg-opacity-10 text-warning mb-3">
+            <i class="bi bi-qr-code fs-1"></i>
+          </div>
+          <h4 class="fw-semibold">Pago Flexible</h4>
+          <p class="text-muted mb-0">Paga por QR, transferencia o al contado. Genera tu cotización en segundos.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,63 @@
+.hero-section {
+  min-height: 85vh;
+  background: linear-gradient(135deg, var(--brand-dark) 0%, var(--brand-primary) 100%);
+  padding: 4rem 0;
+  position: relative;
+  overflow: hidden;
+
+  /* Patrón de fondo sutil */
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-image: radial-gradient(rgba(255,255,255,0.1) 1px, transparent 1px);
+    background-size: 20px 20px;
+    opacity: 0.3;
+  }
+}
+
+.text-gradient {
+  background: linear-gradient(to right, #a5b4fc, #ffffff);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Hover para el botón outline en el fondo oscuro */
+.hover-bg-white:hover {
+  background-color: white !important;
+  color: var(--brand-primary) !important;
+}
+
+/* Icono flotante */
+.floating-icon {
+  font-size: 14rem; 
+  opacity: 0.9;
+  animation: float 6s ease-in-out infinite;
+}
+
+@keyframes float {
+  0% { transform: translateY(0px); }
+  50% { transform: translateY(-20px); }
+  100% { transform: translateY(0px); }
+}
+
+/* Tarjetas de características */
+.card-feature {
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  border: 1px solid transparent;
+
+  &:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 15px 30px rgba(0,0,0,0.08);
+    border-color: var(--brand-light);
+  }
+}
+
+.icon-box {
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
