@@ -144,4 +144,21 @@ export class DatabaseService {
       request.onerror = () => reject(request.error);
     });
   }
+  // Buscar clientes por nombre o CI en pedidos anteriores
+  async buscarClientes(query: string): Promise<any[]> {
+    const pedidos = await this.getPedidos();
+    const q = query.toLowerCase().trim();
+    if (!q) return [];
+
+    // Filtramos pedidos donde el cliente coincida
+    const clientes = pedidos
+      .filter(p => p.cliente.nombre.toLowerCase().includes(q) || p.cliente.ci.includes(q))
+      .map(p => p.cliente);
+
+    // Quitamos duplicados (si el mismo cliente compró varias veces)
+    return Array.from(new Set(clientes.map(c => c.ci))).map(ci => {
+      return clientes.find(c => c.ci === ci);
+    });
+  }
+
 }

@@ -3,8 +3,7 @@ import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { Router } from '@angular/router';
 import { DatabaseService } from '../../core/services/database.service';
 import { CarritoService } from '../../core/services/carrito';
-import { Componente } from '../../models/componente.model';
-import { Pedido, MetodoPago } from '../../models/pedido.model';
+import { Cliente, Pedido, MetodoPago } from '../../models/pedido.model';
 import { CurrencyPipe } from '@angular/common';
 
 @Component({
@@ -20,16 +19,14 @@ export class RegistroPedido implements OnInit {
   private dbService = inject(DatabaseService);
   public carritoService = inject(CarritoService);
 
-  build: Componente[] = [];
+  build = this.carritoService.build;
   pedidoForm!: FormGroup;
   enviando = signal<boolean>(false);
+  sugerenciasClientes = signal<Cliente[]>([]);
 
   ngOnInit() {
-    // Ahora leemos del servicio en lugar del state del router
-    this.build = this.carritoService.build();
-    
-    if (this.build.length === 0) {
-      this.router.navigate(['/armar']);
+    if (this.build().length === 0) {
+      this.router.navigate(['/catalogo']);
       return;
     }
 
@@ -40,10 +37,33 @@ export class RegistroPedido implements OnInit {
       email: ['', [Validators.email]], 
       metodoPago: ['QR', [Validators.required]]
     });
+
+    // Escuchar cambios en el nombre o CI para buscar clientes
+    this.pedidoForm.get('nombre')?.valueChanges.subscribe(val => this.buscarClientes(val));
+    this.pedidoForm.get('ci')?.valueChanges.subscribe(val => this.buscarClientes(val));
+  }
+
+  async buscarClientes(query: string) {
+    if (query.length < 2) {
+      this.sugerenciasClientes.set([]);
+      return;
+    }
+    const clientes = await this.dbService.buscarClientes(query);
+    this.sugerenciasClientes.set(clientes);
+  }
+
+  seleccionarCliente(c: Cliente) {
+    this.pedidoForm.patchValue({
+      nombre: c.nombre,
+      telefono: c.telefono,
+      ci: c.ci,
+      email: c.email
+    });
+    this.sugerenciasClientes.set([]); // Ocultar sugerencias
   }
 
   get total() {
-    return this.build.reduce((acc, c) => acc + c.precioBs, 0);
+    return this.carritoService.totalPrecio();
   }
 
   async confirmarPedido() {
@@ -64,12 +84,12 @@ export class RegistroPedido implements OnInit {
         ci: formValue.ci,
         email: formValue.email || ''
       },
-      items: this.build.map(c => ({
-        componenteId: c.id!,
-        nombre: c.nombre,
-        precioUnitarioBs: c.precioBs,
-        cantidad: 1,
-        categoria: c.categoria
+      items: this.build().map(item => ({
+        componenteId: item.componente.id!,
+        nombre: item.componente.nombre,
+        precioUnitarioBs: item.componente.precioBs,
+        cantidad: item.cantidad,
+        categoria: item.componente.categoria
       })),
       totalBs: this.total,
       metodoPago: formValue.metodoPago as MetodoPago,
@@ -78,19 +98,17 @@ export class RegistroPedido implements OnInit {
 
     const pedidoId = await this.dbService.addPedido(nuevoPedido);
 
-    // DESCONTAR STOCK
+    // DESCONTAR STOCK (Corregido para usar la cantidad)
     const todosLosComps = await this.dbService.getComponentes();
-    for (const item of this.build) {
-      const comp = todosLosComps.find(c => c.id === item.id);
+    for (const item of this.build()) {
+      const comp = todosLosComps.find(c => c.id === item.componente.id);
       if (comp) {
-        comp.stock -= 1;
+        comp.stock -= item.cantidad;
         await this.dbService.updateComponente(comp);
       }
     }
 
-    // Limpiamos el carrito después de comprar
     this.carritoService.limpiar();
-
     this.router.navigate(['/pedidos', pedidoId]);
   }
 }

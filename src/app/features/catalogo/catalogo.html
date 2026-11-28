@@ -1,24 +1,20 @@
 <div class="container py-5">
-  <!-- Título y Buscador -->
   <div class="row mb-5 align-items-center">
     <div class="col-md-6">
       <h2 class="fw-bold mb-0">Catálogo de Componentes</h2>
       <p class="text-muted">Encuentra las mejores piezas para tu equipo.</p>
     </div>
-    <div class="col-md-6">
-      <div class="input-group input-group-lg shadow-sm">
-        <span class="input-group-text bg-white border-end-0"><i class="bi bi-search"></i></span>
-        <input type="text" 
-               class="form-control border-start-0 ps-0" 
-               placeholder="Buscar por nombre o marca..." 
-               [ngModel]="textoBusqueda()" 
-               (ngModelChange)="textoBusqueda.set($event)">
-      </div>
+    <div class="col-md-6 d-flex justify-content-md-end gap-3">
+      @if (carrito.totalItems() > 0) {
+        <button class="btn btn-premium btn-lg d-flex align-items-center gap-2 animate-fade-in-up" (click)="irAPagar()">
+          <i class="bi bi-cart-check"></i> Pagar ({{ carrito.totalItems() }})
+          <span class="badge bg-white text-primary">{{ carrito.totalPrecio() | currency:'BOB':'symbol-narrow' }}</span>
+        </button>
+      }
     </div>
   </div>
 
   <div class="row">
-    <!-- Filtro por Categoría (Sidebar) -->
     <div class="col-lg-3 mb-4">
       <div class="card border-0 shadow-sm">
         <div class="card-header bg-white fw-bold py-3">
@@ -36,10 +32,14 @@
       </div>
     </div>
 
-    <!-- Lista de Productos -->
     <div class="col-lg-9">
-      <div class="d-flex justify-content-between align-items-center mb-3">
-        <span class="text-muted">Mostrando {{ componentesFiltrados().length }} resultados</span>
+      <div class="input-group mb-4 shadow-sm">
+        <span class="input-group-text bg-white border-end-0"><i class="bi bi-search"></i></span>
+        <input type="text" 
+               class="form-control border-start-0 ps-0" 
+               placeholder="Buscar por nombre o marca..." 
+               [ngModel]="textoBusqueda()" 
+               (ngModelChange)="textoBusqueda.set($event)">
       </div>
 
       @if (componentesFiltrados().length === 0) {
@@ -50,11 +50,12 @@
         </div>
       } @else {
         <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4">
-          <!-- Usamos el componente hijo reutilizable -->
           @for (comp of componentesFiltrados(); track comp.id) {
             <div class="col">
               <app-componente-card 
                 [componente]="comp" 
+                [showQuantity]="true"
+                [enCarrito]="estaEnCarrito(comp)"
                 (agregar)="onAgregarComponente($event)">
               </app-componente-card>
             </div>

@@ -1,29 +1,30 @@
 import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { Router, RouterLink } from '@angular/router';
 import { DatabaseService } from '../../core/services/database.service';
+import { CarritoService } from '../../core/services/carrito';
 import { Componente } from '../../models/componente.model';
 import { ComponenteCard } from '../../shared/components/componente-card/componente-card';
-import { TitleCasePipe } from '@angular/common';
+import { CurrencyPipe, TitleCasePipe } from '@angular/common';
 
 @Component({
   selector: 'app-catalogo',
   standalone: true,
-  imports: [FormsModule, ComponenteCard, TitleCasePipe],
+  imports: [FormsModule, ComponenteCard, TitleCasePipe, RouterLink, CurrencyPipe],
   templateUrl: './catalogo.html',
   styleUrl: './catalogo.scss'
 })
 export class Catalogo implements OnInit {
   private dbService = inject(DatabaseService);
+  public carrito = inject(CarritoService);
+  private router = inject(Router);
 
-  // Signals para el estado
   componentes = signal<Componente[]>([]);
   textoBusqueda = signal<string>('');
   categoriaSeleccionada = signal<string>('Todas');
 
-  // Lista de categorías para el filtro (basada en el modelo)
   categorias = ['Todas', 'CPU', 'Motherboard', 'RAM', 'GPU', 'Almacenamiento', 'PSU', 'Cooler', 'Gabinete', 'Monitor', 'Teclado', 'Mouse', 'Audifonos'];
 
-  // COMPUTED: Aquí se combinan la búsqueda y el filtro (Requisito del examen)
   componentesFiltrados = computed(() => {
     const texto = this.textoBusqueda().toLowerCase().trim();
     const cat = this.categoriaSeleccionada();
@@ -31,7 +32,6 @@ export class Catalogo implements OnInit {
     return this.componentes().filter(c => {
       const coincideTexto = c.nombre.toLowerCase().includes(texto) || c.marca.toLowerCase().includes(texto);
       const coincideCategoria = cat === 'Todas' || c.categoria === cat;
-      
       return coincideTexto && coincideCategoria;
     });
   });
@@ -40,10 +40,15 @@ export class Catalogo implements OnInit {
     this.componentes.set(await this.dbService.getComponentes());
   }
 
-  // Acción que viene del hijo (@Output)
-  onAgregarComponente(comp: Componente) {
-    console.log('Componente seleccionado desde la tarjeta:', comp);
-    // Aquí luego lo conectaremos con la pantalla de armado o carrito.
-    alert(`Agregaste ${comp.nombre} al carrito (simulado)`);
+  estaEnCarrito(comp: Componente): boolean {
+    return this.carrito.build().some(item => item.componente.id === comp.id);
+  }
+
+  onAgregarComponente(event: { comp: Componente, cantidad: number }) {
+    this.carrito.agregar(event.comp, event.cantidad);
+  }
+
+  irAPagar() {
+    this.router.navigate(['/registro']);
   }
 }

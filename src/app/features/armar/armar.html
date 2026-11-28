@@ -17,11 +17,10 @@
       <div class="row row-cols-1 row-cols-md-2 g-3">
         @for (comp of componentesDisponibles(); track comp.id) {
           <div class="col">
-            <!-- AHORA USAMOS LA TARJETA PREMIUM -->
             <app-componente-card 
               [componente]="comp"
-              [isSelected]="buildActual().some(c => c.id === comp.id)"
-              (agregar)="onAgregar(comp)">
+              [enCarrito]="estaEnCarrito(comp)"
+              (agregar)="onAgregar($event)">
             </app-componente-card>
           </div>
         }
@@ -46,17 +45,18 @@
             <p class="text-muted text-center py-4">Aún no has seleccionado piezas.</p>
           } @else {
             <ul class="list-group list-group-flush mb-3">
-              @for (comp of buildActual(); track $index) {
+              @for (item of buildActual(); track $index) {
                 <li class="list-group-item d-flex justify-content-between align-items-center px-0">
                   <div>
-                    <span class="badge bg-secondary mb-1">{{ comp.categoria }}</span>
-                    <span class="d-block fw-semibold small">{{ comp.nombre }}</span>
+                    <span class="badge bg-secondary mb-1">{{ item.componente.categoria }}</span>
+                    <span class="d-block fw-semibold small">{{ item.componente.nombre }}</span>
+                    <small class="text-muted">Cant: {{ item.cantidad }}</small>
                   </div>
                   <div class="text-end">
-                    <span class="d-block fw-bold mb-1">{{ comp.precioBs | currency:'BOB':'symbol-narrow' }}</span>
+                    <span class="d-block fw-bold mb-1">{{ (item.componente.precioBs * item.cantidad) | currency:'BOB':'symbol-narrow' }}</span>
                     <button class="btn btn-sm text-danger p-0" (click)="onQuitar($index)">
-  <i class="bi bi-trash"></i>
-</button>
+                      <i class="bi bi-trash"></i>
+                    </button>
                   </div>
                 </li>
               }
@@ -69,10 +69,10 @@
           </div>
           
           <button class="btn btn-premium w-100 mt-4" 
-        [disabled]="buildActual().length === 0"
-        (click)="irARegistro()"> <!-- <-- ESTO ES LO NUEVO -->
-  <i class="bi bi-cart-check me-2"></i> Generar Cotización
-</button>
+                  [disabled]="buildActual().length === 0"
+                  (click)="irARegistro()">
+            <i class="bi bi-cart-check me-2"></i> Generar Cotización
+          </button>
         </div>
       </div>
     </div>

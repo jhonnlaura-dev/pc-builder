@@ -1,9 +1,8 @@
 <div class="card h-100 product-card shadow-sm position-relative" 
-     [class.border-primary]="isSelected" 
-     [class.selected]="isSelected"
      (click)="onSeleccionar()" 
      style="cursor: pointer;">
   
+  <!-- Badge de Stock -->
   <span class="badge position-absolute top-0 end-0 m-2 z-1" 
         [class.bg-success]="componente.stock > 5" 
         [class.bg-warning]="componente.stock > 0 && componente.stock <= 5" 
@@ -11,8 +10,14 @@
     Stock: {{ componente.stock }}
   </span>
 
+  <!-- Badge de "En Carrito" -->
+  @if (enCarrito) {
+    <span class="badge bg-info position-absolute top-0 start-0 m-2 z-1">
+      <i class="bi bi-cart-check me-1"></i>En carrito
+    </span>
+  }
+
   <div class="image-container p-3 bg-light rounded-top d-flex align-items-center justify-content-center">
-    <!-- loading="lazy" y clase para reescalar -->
     <img [src]="componente.imagen || 'https://placehold.co/200x150?text=' + componente.categoria" 
          [alt]="componente.nombre" 
          class="card-img-custom" 
@@ -22,12 +27,18 @@
   <div class="card-body d-flex flex-column">
     <small class="text-muted mb-1">{{ componente.categoria | titlecase }} • {{ componente.marca }}</small>
     <h5 class="card-title fw-bold text-truncate" title="{{ componente.nombre }}">{{ componente.nombre }}</h5>
-    
     <p class="text-muted small mb-2 text-truncate" title="{{ componente.descripcion }}">
       {{ componente.descripcion || 'Sin descripción' }}
     </p>
     
-    <div class="mt-auto pt-3 d-flex justify-content-between align-items-center">
+    <!-- Selector de cantidad -->
+    @if (showQuantity && componente.stock > 0) {
+      <div class="d-flex align-items-center gap-2 mb-2">
+        <label class="small text-muted">Cant:</label>
+        <input type="number" class="form-control form-control-sm" style="width: 70px;" 
+               [(ngModel)]="cantidadSeleccionada" min="1" [max]="componente.stock">
+      </div>
+    }
 
     <div class="mt-auto pt-3 d-flex justify-content-between align-items-center">
       <div>
@@ -35,11 +46,9 @@
       </div>
       
       <button class="btn btn-sm btn-premium" 
-              [disabled]="componente.stock === 0 || isSelected"
+              [disabled]="componente.stock === 0"
               (click)="onAgregar($event)">
-        @if (isSelected) {
-          <i class="bi bi-check-lg me-1"></i> Añadido
-        } @else if (componente.stock === 0) {
+        @if (componente.stock === 0) {
           Agotado
         } @else {
           <i class="bi bi-plus-lg me-1"></i> Añadir
