@@ -2,11 +2,12 @@ import { Component, OnInit, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { DatabaseService } from './core/services/database.service';
 import { Componente } from './models/componente.model';
+import { Navbar } from './shared/components/navbar/navbar';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet],
+  imports: [RouterOutlet, Navbar], // <-- Agregamos Navbar aquí
   templateUrl: './app.html',
   styleUrl: './app.scss'
 })
