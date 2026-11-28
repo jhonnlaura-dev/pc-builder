@@ -36,12 +36,26 @@
             <input type="number" class="form-control" [(ngModel)]="nuevoComponente().precioBs">
           </div>
           <div class="col-md-4">
-            <label class="form-label">Stock</label>
+            <label class="form-label">Stock Inicial</label>
             <input type="number" class="form-control" [(ngModel)]="nuevoComponente().stock">
           </div>
+          
+          <!-- IMAGEN LOCAL O URL -->
           <div class="col-md-4">
-            <label class="form-label">URL Imagen (opcional)</label>
-            <input type="text" class="form-control" [(ngModel)]="nuevoComponente().imagen" placeholder="https://...">
+            <label class="form-label">Imagen (Local o URL)</label>
+            <input type="file" class="form-control mb-2" (change)="onFileSelected($event)" accept="image/png, image/jpeg, image/webp">
+            <input type="text" class="form-control" [(ngModel)]="nuevoComponente().imagen" placeholder="O pega una URL aquí (https://...)">
+            @if (nuevoComponente().imagen) {
+              <div class="mt-2 text-center bg-light rounded p-2">
+                <img [src]="nuevoComponente().imagen" alt="Preview" style="max-height: 80px; max-width: 100%; object-fit: contain;">
+              </div>
+            }
+          </div>
+
+          <!-- DESCRIPCIÓN -->
+          <div class="col-12">
+            <label class="form-label">Descripción / Detalles (Propaganda)</label>
+            <textarea class="form-control" rows="2" [(ngModel)]="nuevoComponente().descripcion" placeholder="Ej: Procesador de 6 núcleos ideal para gaming..."></textarea>
           </div>
         </div>
         <button class="btn btn-premium mt-3" (click)="guardar()">Guardar Producto</button>
@@ -72,17 +86,19 @@
                   <div>
                     <div class="fw-bold">{{ comp.nombre }}</div>
                     <small class="text-muted">{{ comp.marca }}</small>
+                    <div class="text-muted small text-truncate" style="max-width: 200px;" title="{{ comp.descripcion }}">{{ comp.descripcion }}</div>
                   </div>
                 </div>
               </td>
-              <td><span class="badge bg-secondary">{{ comp.categoria }}</span></td>
+              <td><span class="badge bg-secondary">{{ comp.categoria | titlecase }}</span></td>
               <td>{{ comp.precioBs | currency:'BOB':'symbol-narrow' }}</td>
               <td>
                 <span class="fw-bold" [class.text-danger]="comp.stock === 0">{{ comp.stock }}</span>
               </td>
               <td class="text-end">
-                <button class="btn btn-sm btn-success me-1" (click)="sumarStock(comp, 5)" title="Aumentar Stock (+5)">
-                  <i class="bi bi-plus-circle"></i>
+                <!-- BOTÓN AHORA SUMA DE 1 EN 1 -->
+                <button class="btn btn-sm btn-success me-1" (click)="sumarStock(comp)" title="Aumentar Stock (+1)">
+                  <i class="bi bi-plus-lg"></i>
                 </button>
                 <button class="btn btn-sm btn-danger" (click)="borrar(comp)" title="Borrar">
                   <i class="bi bi-trash"></i>

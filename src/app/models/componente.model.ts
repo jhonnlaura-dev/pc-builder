@@ -9,13 +9,14 @@ export interface Componente {
   grupo: GrupoComponente;
   precioBs: number;
   stock: number;
-  imagen: string; // URL o ruta de la imagen
+  imagen: string; // Aquí irá la URL o el Base64 de la imagen local
+  descripcion?: string; // NUEVO CAMPO
   specs: {
-    socket?: string;        // Para CPU y Motherboard
-    tipoRam?: string;       // 'DDR4' | 'DDR5'
-    potenciaW?: number;     // Para PSU
-    formato?: string;       // Para Motherboard y Gabinete
-    tdp?: number;           // Para CPU
-    consumoEstimado?: number; // Para GPU
+    socket?: string;
+    tipoRam?: string;
+    potenciaW?: number;
+    formato?: string;
+    tdp?: number;
+    consumoEstimado?: number;
   };
 }
