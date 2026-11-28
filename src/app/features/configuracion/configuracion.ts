@@ -2,6 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { DatabaseService } from '../../core/services/database.service';
 import { ConfigService } from '../../core/services/config.service';
+import { ToastService } from '../../core/services/toast';
 
 @Component({
   selector: 'app-configuracion',
@@ -13,20 +14,18 @@ import { ConfigService } from '../../core/services/config.service';
 export class Configuracion {
   private dbService = inject(DatabaseService);
   public configService = inject(ConfigService);
+  private toast = inject(ToastService);
 
-  mensaje = signal<string>('');
-  error = signal<string>('');
-
-  // Tasa USD
   nuevaTasa = signal<number>(this.configService.tasaUsd());
+  
+  // Para la contraseña
+  passwordRestaurar = signal<string>('');
 
   guardarTasa() {
     this.configService.actualizarTasa(this.nuevaTasa());
-    this.mensaje.set('Tasa actualizada correctamente.');
-    setTimeout(() => this.mensaje.set(''), 3000);
+    this.toast.show('Tasa actualizada correctamente', 'success');
   }
 
-  // Exportar
   async exportar() {
     try {
       const json = await this.dbService.exportarDatos();
@@ -37,13 +36,12 @@ export class Configuracion {
       a.download = `pc-builder-backup-${new Date().toISOString().split('T')[0]}.json`;
       a.click();
       URL.revokeObjectURL(url);
-      this.mensaje.set('Datos exportados correctamente.');
+      this.toast.show('Datos exportados correctamente', 'success');
     } catch (e) {
-      this.error.set('Error al exportar los datos.');
+      this.toast.show('Error al exportar los datos', 'danger');
     }
   }
 
-  // Importar
   onFileSelected(event: any) {
     const file = event.target.files[0];
     if (!file) return;
@@ -52,20 +50,23 @@ export class Configuracion {
     reader.onload = async (e: any) => {
       try {
         await this.dbService.importarDatos(e.target.result);
-        this.mensaje.set('Datos importados correctamente. Recarga la página para ver los cambios.');
+        this.toast.show('Datos importados. Recarga la página', 'success');
       } catch (err) {
-        this.error.set('Error al importar. Asegúrate de que el archivo sea válido.');
+        this.toast.show('Error al importar JSON', 'danger');
       }
     };
     reader.readAsText(file);
   }
 
-  // Restaurar
   async restaurar() {
-    if (confirm('¿Estás seguro? Esto borrará todos los datos y restaurará los de fábrica.')) {
-      await this.dbService.limpiarTodo();
-      this.mensaje.set('Datos restaurados. Recargando...');
-      setTimeout(() => window.location.reload(), 1500);
+    // CONTRASEÑA MAESTRA: "admin123"
+    if (this.passwordRestaurar() !== 'admin123') {
+      this.toast.show('Contraseña incorrecta', 'danger');
+      return;
     }
+
+    await this.dbService.limpiarTodo();
+    this.toast.show('Restaurando datos de fábrica...', 'warning');
+    setTimeout(() => window.location.reload(), 1500);
   }
 }

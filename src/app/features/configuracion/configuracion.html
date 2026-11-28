@@ -1,19 +1,6 @@
 <div class="container py-5">
   <h2 class="fw-bold mb-4"><i class="bi bi-gear-fill me-2"></i>Configuración del Sistema</h2>
 
-  @if (mensaje()) {
-    <div class="alert alert-success alert-dismissible fade show" role="alert">
-      <i class="bi bi-check-circle me-2"></i> {{ mensaje() }}
-      <button type="button" class="btn-close" (click)="mensaje.set('')"></button>
-    </div>
-  }
-  @if (error()) {
-    <div class="alert alert-danger alert-dismissible fade show" role="alert">
-      <i class="bi bi-exclamation-triangle me-2"></i> {{ error() }}
-      <button type="button" class="btn-close" (click)="error.set('')"></button>
-    </div>
-  }
-
   <div class="row g-4">
     <!-- Tasa de Cambio -->
     <div class="col-md-6">
@@ -56,10 +43,21 @@
       <div class="card shadow-sm border-danger h-100">
         <div class="card-body">
           <h5 class="card-title fw-bold text-danger"><i class="bi bi-exclamation-triangle me-2"></i>Zona de Peligro</h5>
-          <p class="text-muted small">Esta acción eliminará todos los productos y pedidos. La base de datos quedará vacía y se recargarán los datos de fábrica.</p>
-          <button class="btn btn-danger" (click)="restaurar()">
-            <i class="bi bi-trash3 me-2"></i> Restaurar de Fábrica
-          </button>
+          <p class="text-muted small">Esta acción eliminará todos los productos y pedidos. Se recargarán los datos de fábrica.</p>
+          
+          <div class="row g-2 align-items-center">
+            <div class="col-md-4">
+              <input type="password" class="form-control" placeholder="Contraseña maestra" [(ngModel)]="passwordRestaurar">
+            </div>
+            <div class="col-md-4">
+              <button class="btn btn-danger w-100" (click)="restaurar()">
+                <i class="bi bi-trash3 me-2"></i> Restaurar
+              </button>
+            </div>
+            <div class="col-md-4">
+              <small class="text-muted">Pista: la clave es "a...1..."</small>
+            </div>
+          </div>
         </div>
       </div>
     </div>

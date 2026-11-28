@@ -1,14 +1,14 @@
-<!-- Aplicamos la directiva [appStockBajo] al div principal -->
 <div class="card h-100 product-card shadow-sm position-relative" 
-     [appStockBajo]="componente.stock"
+     [appStockBajo]="stockDisponible"
      (click)="onSeleccionar()" 
      style="cursor: pointer;">
   
+  <!-- USAMOS stockDisponible -->
   <span class="badge position-absolute top-0 end-0 m-2 z-1" 
-        [class.bg-success]="componente.stock > 5" 
-        [class.bg-warning]="componente.stock > 0 && componente.stock <= 5" 
-        [class.bg-danger]="componente.stock === 0">
-    Stock: {{ componente.stock }}
+        [class.bg-success]="stockDisponible > 5" 
+        [class.bg-warning]="stockDisponible > 0 && stockDisponible <= 5" 
+        [class.bg-danger]="stockDisponible === 0">
+    Stock: {{ stockDisponible }}
   </span>
 
   @if (enCarrito) {
@@ -31,27 +31,28 @@
       {{ componente.descripcion || 'Sin descripción' }}
     </p>
     
-    @if (showQuantity && componente.stock > 0) {
+    <!-- USAMOS stockDisponible en el if y en el max del input -->
+    @if (showQuantity && stockDisponible > 0) {
       <div class="d-flex align-items-center gap-2 mb-2">
         <label class="small text-muted">Cant:</label>
         <input type="number" class="form-control form-control-sm" style="width: 70px;" 
-               [(ngModel)]="cantidadSeleccionada" min="1" [max]="componente.stock">
+               [(ngModel)]="cantidadSeleccionada" min="1" [max]="stockDisponible">
       </div>
     }
 
     <div class="mt-auto pt-3 d-flex justify-content-between align-items-center">
       <div>
         <span class="fs-5 fw-bold text-primary">{{ componente.precioBs | currency:'BOB':'symbol-narrow':'1.2-2' }}</span>
-        <!-- USAMOS NUESTRO PIPE PERSONALIZADO -->
         <small class="d-block text-muted" style="font-size: 0.75rem;">
           {{ componente.precioBs | usdEstimate }}
         </small>
       </div>
       
+      <!-- BOTÓN DESHABILITADO SI NO HAY STOCK DISPONIBLE -->
       <button class="btn btn-sm btn-premium" 
-              [disabled]="componente.stock === 0"
+              [disabled]="stockDisponible <= 0"
               (click)="onAgregar($event)">
-        @if (componente.stock === 0) {
+        @if (stockDisponible <= 0) {
           Agotado
         } @else {
           <i class="bi bi-plus-lg me-1"></i> Añadir

@@ -3,6 +3,7 @@ import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { Router } from '@angular/router';
 import { DatabaseService } from '../../core/services/database.service';
 import { CarritoService } from '../../core/services/carrito';
+import { ToastService } from '../../core/services/toast'; // <-- NUEVO
 import { Cliente, Pedido, MetodoPago } from '../../models/pedido.model';
 import { CurrencyPipe } from '@angular/common';
 
@@ -18,13 +19,13 @@ export class RegistroPedido implements OnInit {
   private router = inject(Router);
   private dbService = inject(DatabaseService);
   public carritoService = inject(CarritoService);
+  private toast = inject(ToastService); // <-- NUEVO
 
   build = this.carritoService.build;
   pedidoForm!: FormGroup;
   enviando = signal<boolean>(false);
   sugerenciasClientes = signal<Cliente[]>([]);
   
-  // BANDERA: Para bloquear la búsqueda cuando autocompletamos
   private autocompletando = false;
 
   ngOnInit() {
@@ -46,9 +47,7 @@ export class RegistroPedido implements OnInit {
   }
 
   async buscarClientes(query: string) {
-    // Si estamos autocompletando desde una sugerencia, no hacemos nada
     if (this.autocompletando) return;
-
     if (query.length < 2) {
       this.sugerenciasClientes.set([]);
       return;
@@ -58,10 +57,9 @@ export class RegistroPedido implements OnInit {
   }
 
   seleccionarCliente(c: Cliente) {
-    this.autocompletando = true; // Bloqueamos el buscador
-    this.sugerenciasClientes.set([]); // Cerramos el dropdown
+    this.autocompletando = true;
+    this.sugerenciasClientes.set([]);
 
-    // Llenamos los datos
     this.pedidoForm.patchValue({
       nombre: c.nombre,
       telefono: c.telefono,
@@ -69,7 +67,6 @@ export class RegistroPedido implements OnInit {
       email: c.email
     });
 
-    // Desbloqueamos en el siguiente ciclo (cuando Angular ya procesó los cambios)
     setTimeout(() => {
       this.autocompletando = false;
       (document.activeElement as HTMLElement)?.blur();
@@ -122,6 +119,10 @@ export class RegistroPedido implements OnInit {
     }
 
     this.carritoService.limpiar();
+    
+    // Aviso premium al confirmar
+    this.toast.show('Pedido registrado con éxito', 'success');
+    
     this.router.navigate(['/pedidos', pedidoId]);
   }
 }

@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { DatabaseService } from '../../core/services/database.service';
 import { CarritoService } from '../../core/services/carrito';
+import { ToastService } from '../../core/services/toast'; // <-- NUEVO
 import { Componente } from '../../models/componente.model';
 import { ComponenteCard } from '../../shared/components/componente-card/componente-card';
 import { CurrencyPipe, TitleCasePipe } from '@angular/common';
@@ -18,6 +19,7 @@ export class Catalogo implements OnInit {
   private dbService = inject(DatabaseService);
   public carrito = inject(CarritoService);
   private router = inject(Router);
+  private toast = inject(ToastService); // <-- NUEVO
 
   componentes = signal<Componente[]>([]);
   textoBusqueda = signal<string>('');
@@ -46,6 +48,8 @@ export class Catalogo implements OnInit {
 
   onAgregarComponente(event: { comp: Componente, cantidad: number }) {
     this.carrito.agregar(event.comp, event.cantidad);
+    // Aviso premium al agregar
+    this.toast.show(`Agregado: ${event.comp.nombre} (x${event.cantidad})`, 'success');
   }
 
   irAPagar() {
