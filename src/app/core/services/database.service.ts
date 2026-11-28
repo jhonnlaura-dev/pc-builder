@@ -161,4 +161,57 @@ export class DatabaseService {
     });
   }
 
+  // --- EXPORTAR / IMPORTAR ---
+  async exportarDatos(): Promise<string> {
+    const componentes = await this.getComponentes();
+    const pedidos = await this.getPedidos();
+    const usuarios = await this.getUsuarios();
+    return JSON.stringify({ componentes, pedidos, usuarios }, null, 2);
+  }
+
+  async importarDatos(jsonString: string): Promise<void> {
+    const data = JSON.parse(jsonString);
+    
+    // Limpiamos las tablas y volvemos a cargar
+    const storeComp = await this.getStore('componentes', 'readwrite');
+    await new Promise<void>((resolve, reject) => {
+      const req = storeComp.clear();
+      req.onsuccess = () => resolve();
+      req.onerror = () => reject();
+    });
+
+    const storePed = await this.getStore('pedidos', 'readwrite');
+    await new Promise<void>((resolve, reject) => {
+      const req = storePed.clear();
+      req.onsuccess = () => resolve();
+      req.onerror = () => reject();
+    });
+
+    // Insertar de nuevo
+    if (data.componentes) {
+      for (const comp of data.componentes) {
+        await this.addComponente(comp);
+      }
+    }
+    if (data.pedidos) {
+      for (const ped of data.pedidos) {
+        await this.addPedido(ped);
+      }
+    }
+  }
+
+  async limpiarTodo(): Promise<void> {
+    const storeComp = await this.getStore('componentes', 'readwrite');
+    await new Promise<void>((resolve) => {
+      const req = storeComp.clear();
+      req.onsuccess = () => resolve();
+    });
+
+    const storePed = await this.getStore('pedidos', 'readwrite');
+    await new Promise<void>((resolve) => {
+      const req = storePed.clear();
+      req.onsuccess = () => resolve();
+    });
+  }
+
 }

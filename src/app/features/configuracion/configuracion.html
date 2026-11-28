@@ -1,1 +1,67 @@
-<p>configuracion works!</p>
+<div class="container py-5">
+  <h2 class="fw-bold mb-4"><i class="bi bi-gear-fill me-2"></i>Configuración del Sistema</h2>
+
+  @if (mensaje()) {
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+      <i class="bi bi-check-circle me-2"></i> {{ mensaje() }}
+      <button type="button" class="btn-close" (click)="mensaje.set('')"></button>
+    </div>
+  }
+  @if (error()) {
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+      <i class="bi bi-exclamation-triangle me-2"></i> {{ error() }}
+      <button type="button" class="btn-close" (click)="error.set('')"></button>
+    </div>
+  }
+
+  <div class="row g-4">
+    <!-- Tasa de Cambio -->
+    <div class="col-md-6">
+      <div class="card shadow-sm border-0 h-100">
+        <div class="card-body">
+          <h5 class="card-title fw-bold"><i class="bi bi-currency-exchange me-2 text-primary"></i>Tasa de Cambio (Bs a USD)</h5>
+          <p class="text-muted small">Esta tasa se usará para mostrar el precio estimado en dólares en el catálogo.</p>
+          <div class="input-group mb-3">
+            <span class="input-group-text">Bs</span>
+            <input type="number" class="form-control" [(ngModel)]="nuevaTasa" step="0.01">
+            <button class="btn btn-premium" (click)="guardarTasa()">Actualizar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Exportar / Importar -->
+    <div class="col-md-6">
+      <div class="card shadow-sm border-0 h-100">
+        <div class="card-body">
+          <h5 class="card-title fw-bold"><i class="bi bi-database-fill-gear me-2 text-primary"></i>Respaldo de Datos</h5>
+          <p class="text-muted small">Guarda toda tu base de datos en un archivo JSON o restaura una copia anterior.</p>
+          
+          <div class="d-grid gap-2">
+            <button class="btn btn-outline-primary" (click)="exportar()">
+              <i class="bi bi-download me-2"></i> Exportar a JSON
+            </button>
+            
+            <label class="btn btn-outline-success mb-0">
+              <i class="bi bi-upload me-2"></i> Importar desde JSON
+              <input type="file" class="d-none" accept=".json" (change)="onFileSelected($event)">
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Restaurar -->
+    <div class="col-12">
+      <div class="card shadow-sm border-danger h-100">
+        <div class="card-body">
+          <h5 class="card-title fw-bold text-danger"><i class="bi bi-exclamation-triangle me-2"></i>Zona de Peligro</h5>
+          <p class="text-muted small">Esta acción eliminará todos los productos y pedidos. La base de datos quedará vacía y se recargarán los datos de fábrica.</p>
+          <button class="btn btn-danger" (click)="restaurar()">
+            <i class="bi bi-trash3 me-2"></i> Restaurar de Fábrica
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
