@@ -1,0 +1,19 @@
+.product-card {
+  transition: all 0.3s ease;
+  border: 2px solid transparent;
+  
+  &:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.1) !important;
+  }
+
+  &.selected {
+    box-shadow: 0 0 0 2px var(--brand-primary);
+    background-color: var(--brand-light);
+  }
+}
+
+.image-container {
+  height: 150px;
+  overflow: hidden;
+}
