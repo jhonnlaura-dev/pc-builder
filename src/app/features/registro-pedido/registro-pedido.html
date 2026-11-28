@@ -62,18 +62,22 @@
               <div class="col-12 mt-4">
                 <label class="form-label fw-semibold fs-5">Método de Pago *</label>
                 <div class="d-flex gap-3 mt-2 flex-wrap">
+                  
                   <label class="payment-card flex-grow-1" [class.selected]="pedidoForm.get('metodoPago')?.value === 'QR'">
                     <input type="radio" formControlName="metodoPago" value="QR" class="d-none">
                     <i class="bi bi-qr-code fs-4 d-block text-center mb-1"></i> Pago QR
                   </label>
+                  
                   <label class="payment-card flex-grow-1" [class.selected]="pedidoForm.get('metodoPago')?.value === 'TRANSFERENCIA'">
                     <input type="radio" formControlName="metodoPago" value="TRANSFERENCIA" class="d-none">
                     <i class="bi bi-bank fs-4 d-block text-center mb-1"></i> Transferencia
                   </label>
+                  
                   <label class="payment-card flex-grow-1" [class.selected]="pedidoForm.get('metodoPago')?.value === 'CONTADO'">
                     <input type="radio" formControlName="metodoPago" value="CONTADO" class="d-none">
                     <i class="bi bi-cash-coin fs-4 d-block text-center mb-1"></i> Contado
                   </label>
+
                 </div>
               </div>
 

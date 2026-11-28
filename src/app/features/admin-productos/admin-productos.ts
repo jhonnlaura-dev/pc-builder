@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { DatabaseService } from '../../core/services/database.service';
 import { Componente } from '../../models/componente.model';
@@ -16,15 +16,21 @@ export class AdminProductos implements OnInit {
 
   componentes = signal<Componente[]>([]);
   mostrarFormulario = signal<boolean>(false);
-  
-  // Si tiene ID, estamos editando. Si no, creando.
   componenteEditandoId = signal<number | null>(null);
+
+  // ESTADO PARA LA CATEGORÍA ACTIVA (Filtro visual)
+  categoriaActiva = signal<string>('CPU');
 
   nuevoComponente = signal<Partial<Componente>>({
     nombre: '', marca: '', categoria: 'CPU', grupo: 'interno', precioBs: 0, stock: 0, imagen: '', descripcion: '', specs: {}
   });
 
   categorias = ['CPU', 'Motherboard', 'RAM', 'GPU', 'Almacenamiento', 'PSU', 'Cooler', 'Gabinete', 'Monitor', 'Teclado', 'Mouse', 'Audifonos'];
+
+  // Filtramos los componentes de la categoría seleccionada
+  productosFiltrados = computed(() => {
+    return this.componentes().filter(c => c.categoria === this.categoriaActiva());
+  });
 
   async ngOnInit() {
     await this.cargarComponentes();
@@ -36,13 +42,13 @@ export class AdminProductos implements OnInit {
 
   abrirFormularioNuevo() {
     this.componenteEditandoId.set(null);
-    this.nuevoComponente.set({ nombre: '', marca: '', categoria: 'CPU', grupo: 'interno', precioBs: 0, stock: 0, imagen: '', descripcion: '', specs: {} });
+    // Pre-seleccionamos la categoría que está viendo actualmente
+    this.nuevoComponente.set({ nombre: '', marca: '', categoria: this.categoriaActiva() as any, grupo: 'interno', precioBs: 0, stock: 0, imagen: '', descripcion: '', specs: {} });
     this.mostrarFormulario.set(true);
   }
 
   editar(comp: Componente) {
     this.componenteEditandoId.set(comp.id!);
-    // Copiamos los datos al formulario
     this.nuevoComponente.set({ ...comp });
     this.mostrarFormulario.set(true);
   }
@@ -56,7 +62,7 @@ export class AdminProductos implements OnInit {
     const file = event.target.files[0];
     if (file) {
       if (!file.type.match(/image\/(png|jpeg|jpg|webp)/)) {
-        alert('Por favor, selecciona un archivo de imagen válido (PNG, JPG o WEBP).');
+        alert('Por favor, selecciona un archivo de imagen válido.');
         return;
       }
       const reader = new FileReader();
@@ -94,6 +100,9 @@ export class AdminProductos implements OnInit {
     } else {
       await this.dbService.addComponente(itemParaGuardar);
     }
+    
+    // Si guardamos una nueva categoría, nos movemos a ella
+    this.categoriaActiva.set(itemParaGuardar.categoria);
     
     await this.cargarComponentes();
     this.toggleFormulario();

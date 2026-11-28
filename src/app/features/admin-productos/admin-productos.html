@@ -13,7 +13,6 @@
   @if (mostrarFormulario()) {
     <div class="card shadow-sm border-0 mb-4 animate-fade-in-up">
       <div class="card-body">
-        <!-- Título dinámico -->
         <h5 class="card-title mb-3">{{ componenteEditandoId() ? 'Editar Producto' : 'Agregar Producto' }}</h5>
         <div class="row g-3">
           <div class="col-md-4">
@@ -37,23 +36,21 @@
             <input type="number" class="form-control" [(ngModel)]="nuevoComponente().precioBs">
           </div>
           <div class="col-md-4">
-            <label class="form-label">Stock Inicial</label>
+            <label class="form-label">Stock</label>
             <input type="number" class="form-control" [(ngModel)]="nuevoComponente().stock">
           </div>
-          
           <div class="col-md-4">
             <label class="form-label">Imagen (Local o URL)</label>
             <input type="file" class="form-control mb-2" (change)="onFileSelected($event)" accept="image/png, image/jpeg, image/webp">
-            <input type="text" class="form-control" [(ngModel)]="nuevoComponente().imagen" placeholder="O pega una URL aquí (https://...)">
+            <input type="text" class="form-control" [(ngModel)]="nuevoComponente().imagen" placeholder="O pega una URL (https://...)">
             @if (nuevoComponente().imagen) {
               <div class="mt-2 text-center bg-light rounded p-2">
                 <img [src]="nuevoComponente().imagen" alt="Preview" style="max-height: 80px; max-width: 100%; object-fit: contain;">
               </div>
             }
           </div>
-
           <div class="col-12">
-            <label class="form-label">Descripción / Detalles (Propaganda)</label>
+            <label class="form-label">Descripción / Detalles</label>
             <textarea class="form-control" rows="2" [(ngModel)]="nuevoComponente().descripcion" placeholder="Ej: Procesador de 6 núcleos ideal para gaming..."></textarea>
           </div>
         </div>
@@ -64,6 +61,22 @@
     </div>
   }
 
+  <!-- NAVEGACIÓN POR CATEGORÍAS -->
+  <ul class="nav nav-pills mb-4 gap-2 flex-wrap">
+    @for (cat of categorias; track cat) {
+      <li class="nav-item">
+        <button class="nav-link" 
+                [class.active]="categoriaActiva() === cat"
+                [class.btn-premium]="categoriaActiva() === cat"
+                [class.btn-light]="categoriaActiva() !== cat"
+                (click)="categoriaActiva.set(cat)">
+          {{ cat | titlecase }}
+        </button>
+      </li>
+    }
+  </ul>
+
+  <!-- TABLA FILTRADA POR LA CATEGORÍA SELECCIONADA -->
   <div class="card shadow-sm border-0">
     <div class="table-responsive">
       <table class="table table-hover align-middle mb-0">
@@ -77,37 +90,34 @@
           </tr>
         </thead>
         <tbody>
-          @for (comp of componentes(); track comp.id) {
+          @if (productosFiltrados().length === 0) {
             <tr>
-              <td>
-                <div class="d-flex align-items-center">
-                  <div class="bg-light rounded me-3 d-flex align-items-center justify-content-center" style="width: 50px; height: 50px; overflow: hidden;">
-                    <img [src]="comp.imagen || 'https://placehold.co/50x50?text=PC'" class="img-fluid" style="max-height: 100%; object-fit: contain;">
-                  </div>
-                  <div>
-                    <div class="fw-bold">{{ comp.nombre }}</div>
-                    <small class="text-muted">{{ comp.marca }}</small>
-                  </div>
-                </div>
-              </td>
-              <td><span class="badge bg-secondary">{{ comp.categoria | titlecase }}</span></td>
-              <td>{{ comp.precioBs | currency:'BOB':'symbol-narrow' }}</td>
-              <td>
-                <span class="fw-bold" [class.text-danger]="comp.stock === 0">{{ comp.stock }}</span>
-              </td>
-              <td class="text-end">
-                <!-- BOTÓN EDITAR AGREGADO -->
-                <button class="btn btn-sm btn-primary me-1" (click)="editar(comp)" title="Editar">
-                  <i class="bi bi-pencil"></i>
-                </button>
-                <button class="btn btn-sm btn-success me-1" (click)="sumarStock(comp)" title="Aumentar Stock (+1)">
-                  <i class="bi bi-plus-lg"></i>
-                </button>
-                <button class="btn btn-sm btn-danger" (click)="borrar(comp)" title="Borrar">
-                  <i class="bi bi-trash"></i>
-                </button>
-              </td>
+              <td colspan="5" class="text-center py-4 text-muted">No hay productos en esta categoría.</td>
             </tr>
+          } @else {
+            @for (comp of productosFiltrados(); track comp.id) {
+              <tr>
+                <td>
+                  <div class="d-flex align-items-center">
+                    <div class="bg-light rounded me-3 d-flex align-items-center justify-content-center" style="width: 50px; height: 50px; overflow: hidden;">
+                      <img [src]="comp.imagen || 'https://placehold.co/50x50?text=PC'" class="img-fluid" style="max-height: 100%; object-fit: contain;">
+                    </div>
+                    <div>
+                      <div class="fw-bold">{{ comp.nombre }}</div>
+                      <small class="text-muted">{{ comp.marca }}</small>
+                    </div>
+                  </div>
+                </td>
+                <td><span class="badge bg-secondary">{{ comp.categoria | titlecase }}</span></td>
+                <td>{{ comp.precioBs | currency:'BOB':'symbol-narrow' }}</td>
+                <td><span class="fw-bold" [class.text-danger]="comp.stock === 0">{{ comp.stock }}</span></td>
+                <td class="text-end">
+                  <button class="btn btn-sm btn-primary me-1" (click)="editar(comp)" title="Editar"><i class="bi bi-pencil"></i></button>
+                  <button class="btn btn-sm btn-success me-1" (click)="sumarStock(comp)" title="Aumentar Stock (+1)"><i class="bi bi-plus-lg"></i></button>
+                  <button class="btn btn-sm btn-danger" (click)="borrar(comp)" title="Borrar"><i class="bi bi-trash"></i></button>
+                </td>
+              </tr>
+            }
           }
         </tbody>
       </table>

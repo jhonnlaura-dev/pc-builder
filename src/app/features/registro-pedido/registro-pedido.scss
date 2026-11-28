@@ -1,0 +1,31 @@
+/* Efecto Premium para las tarjetas de Pago */
+.payment-card {
+  border: 2px solid #e2e8f0;
+  border-radius: 0.5rem;
+  padding: 1rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-align: center;
+  background-color: #f8fafc;
+  user-select: none;
+  color: #64748b; /* Color gris por defecto */
+
+  &:hover {
+    border-color: #94a3b8;
+    background-color: #f1f5f9;
+    transform: translateY(-2px);
+  }
+
+  /* Cuando está seleccionado */
+  &.selected {
+    border-color: var(--brand-primary);
+    background-color: var(--brand-primary);
+    color: white;
+    box-shadow: 0 8px 15px rgba(79, 70, 229, 0.3);
+    transform: translateY(-2px);
+
+    i {
+      color: white;
+    }
+  }
+}

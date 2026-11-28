@@ -23,6 +23,9 @@ export class RegistroPedido implements OnInit {
   pedidoForm!: FormGroup;
   enviando = signal<boolean>(false);
   sugerenciasClientes = signal<Cliente[]>([]);
+  
+  // BANDERA: Para bloquear la búsqueda cuando autocompletamos
+  private autocompletando = false;
 
   ngOnInit() {
     if (this.build().length === 0) {
@@ -38,12 +41,14 @@ export class RegistroPedido implements OnInit {
       metodoPago: ['QR', [Validators.required]]
     });
 
-    // Escuchar cambios en el nombre o CI para buscar clientes
     this.pedidoForm.get('nombre')?.valueChanges.subscribe(val => this.buscarClientes(val));
     this.pedidoForm.get('ci')?.valueChanges.subscribe(val => this.buscarClientes(val));
   }
 
   async buscarClientes(query: string) {
+    // Si estamos autocompletando desde una sugerencia, no hacemos nada
+    if (this.autocompletando) return;
+
     if (query.length < 2) {
       this.sugerenciasClientes.set([]);
       return;
@@ -53,13 +58,22 @@ export class RegistroPedido implements OnInit {
   }
 
   seleccionarCliente(c: Cliente) {
+    this.autocompletando = true; // Bloqueamos el buscador
+    this.sugerenciasClientes.set([]); // Cerramos el dropdown
+
+    // Llenamos los datos
     this.pedidoForm.patchValue({
       nombre: c.nombre,
       telefono: c.telefono,
       ci: c.ci,
       email: c.email
     });
-    this.sugerenciasClientes.set([]); // Ocultar sugerencias
+
+    // Desbloqueamos en el siguiente ciclo (cuando Angular ya procesó los cambios)
+    setTimeout(() => {
+      this.autocompletando = false;
+      (document.activeElement as HTMLElement)?.blur();
+    }, 100);
   }
 
   get total() {
@@ -98,7 +112,6 @@ export class RegistroPedido implements OnInit {
 
     const pedidoId = await this.dbService.addPedido(nuevoPedido);
 
-    // DESCONTAR STOCK (Corregido para usar la cantidad)
     const todosLosComps = await this.dbService.getComponentes();
     for (const item of this.build()) {
       const comp = todosLosComps.find(c => c.id === item.componente.id);
